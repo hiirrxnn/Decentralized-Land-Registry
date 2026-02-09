@@ -123,9 +123,3 @@ Our system utilizes react-leaflet and OpenStreetMap to provide:
     node scripts/sample-script.js
     npx hardhat help
     ```
-
-## Contributors
-
-- Krishi Agrawal - System Architecture & IPFS Integration
-- Aaditya Karki - Smart Contract Development
-- Hiren Sharma - Frontend Development & UX Design
