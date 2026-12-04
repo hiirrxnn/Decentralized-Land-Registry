@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { ethers } from "ethers";
 import { useNavigate } from "react-router-dom";
-import Registry from "../artifacts/contracts/Registry.sol/Registry.json";
+import Registry from "./abi/Registry.json";
 import axios from "axios";
 import { toast } from "react-toastify";
 
@@ -25,10 +25,7 @@ const RegisterSeller = () => {
   const [success, setSuccess] = useState("");
 
   // Pinata Configuration
-  const apiKey = "3df76883d3f7b0b7bf14"; // Replace with your Pinata API key
-  const apiSecret =
-    "318a60d3bf31978bd8bd9bb490e2153201e5600efdbf49ac167aa15cc2ca7dfb"; // Replace with your Pinata API secret
-  const pinataBaseUrl = "https://api.pinata.cloud/pinning/pinFileToIPFS";
+  const pinataBaseUrl = "/api/pin"; // server-side proxy keeps the Pinata key private
 
   useEffect(() => {
     if (window.ethereum) {
@@ -91,8 +88,6 @@ const RegisterSeller = () => {
       const response = await axios.post(pinataBaseUrl, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
-          pinata_api_key: apiKey,
-          pinata_secret_api_key: apiSecret,
         },
       });
       return `https://gateway.pinata.cloud/ipfs/${response.data.IpfsHash}`;

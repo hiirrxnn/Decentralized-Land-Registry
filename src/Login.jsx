@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ethers } from "ethers";
-import Registry from "../artifacts/contracts/Registry.sol/Registry.json";
+import Registry from "./abi/Registry.json";
 import * as THREE from "three";
 import GLOBE from "vanta/dist/vanta.globe.min";
 import "./VantaGlobe.css"; // Import CSS for styling
