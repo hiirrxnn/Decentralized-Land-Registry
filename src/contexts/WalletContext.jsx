@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { ethers } from "ethers";
-import Registry from "../../artifacts/contracts/Registry.sol/Registry.json";
+import Registry from "../abi/Registry.json";
 
 const WalletContext = createContext();
 
