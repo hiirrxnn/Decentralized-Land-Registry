@@ -151,10 +151,7 @@ const CityCoordinates = {
 };
 
 const AddLand = () => {
-  const apiKey = "3df76883d3f7b0b7bf14";
-  const apiSecret =
-    "318a60d3bf31978bd8bd9bb490e2153201e5600efdbf49ac167aa15cc2ca7dfb";
-  const pinataBaseUrl = "https://api.pinata.cloud/pinning/pinFileToIPFS";
+  const pinataBaseUrl = "/api/pin"; // server-side proxy keeps the Pinata key private
   const {
     account,
     contract,
@@ -222,8 +219,6 @@ const AddLand = () => {
       const response = await axios.post(pinataBaseUrl, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
-          pinata_api_key: apiKey,
-          pinata_secret_api_key: apiSecret,
         },
       });
       return `https://gateway.pinata.cloud/ipfs/${response.data.IpfsHash}`;
