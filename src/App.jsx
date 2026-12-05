@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { BrowserRouter as Router, Route, Routes, Navigate, Outlet } from "react-router-dom";
 import Login from "./Login.jsx";
 import RegisterBuyer from "./RegisterBuyer.jsx";
 import RegisterSeller from "./RegisterSeller.jsx";
@@ -21,7 +21,49 @@ import MakePayment from "./views/MakePayment.jsx";
 import HelpPage from "./views/NeedHelp.jsx";
 import TransactionInfo from "./views/TransactionInfo.jsx";
 import ViewLandMap from "./components/ViewLandMap.jsx";
-import { WalletProvider } from "./contexts/WalletContext.jsx";
+import { WalletProvider, useWallet } from "./contexts/WalletContext.jsx";
+
+// Dashboards need a connected wallet. Without one (e.g. after a page refresh
+// before MetaMask is connected) they would spin forever, so send the user
+// back to the login page to connect instead. If MetaMask already has an
+// authorised account (e.g. right after login), connect it and wait.
+function RequireWallet() {
+  const { account, loading, provider, connectWallet } = useWallet();
+  const [checked, setChecked] = useState(false);
+
+  useEffect(() => {
+    if (loading || account) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const accounts = window.ethereum
+          ? await window.ethereum.request({ method: "eth_accounts" })
+          : [];
+        if (cancelled) return;
+        if (accounts && accounts.length > 0 && provider) {
+          await connectWallet(provider);
+        }
+      } catch (e) {
+        console.error("Wallet check failed:", e);
+      } finally {
+        if (!cancelled) setChecked(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [loading, account, provider]);
+
+  if (account && !loading) return <Outlet />;
+  if (!loading && checked && !account) {
+    return <Navigate to="/" replace />;
+  }
+  return (
+    <div className="flex justify-center items-center h-screen">
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+    </div>
+  );
+}
 
 function App() {
   const [count, setCount] = useState(0);
@@ -37,7 +79,7 @@ function App() {
           <Route path="/registerseller" element={<RegisterSeller />} />
 
           {/* Seller Routes */}
-          <Route path="/sellerdashboard">
+          <Route path="/sellerdashboard" element={<RequireWallet />}>
             <Route index element={<SellerDashboard />} />
             <Route path="addLand" element={<AddLand />} />
             <Route path="viewImage" element={<ViewImage />} />
@@ -48,7 +90,7 @@ function App() {
           </Route>
 
           {/* Buyer Routes */}
-          <Route path="/buyerdashboard">
+          <Route path="/buyerdashboard" element={<RequireWallet />}>
             <Route index element={<BuyerDashboard />} />
             <Route path=":landId/map" element={<ViewLandMap />} />
             <Route path="updatebuyer" element={<UpdateBuyer />} />
@@ -58,7 +100,7 @@ function App() {
           </Route>
 
           {/* Land Inspector Routes */}
-          <Route path="/lidashboard">
+          <Route path="/lidashboard" element={<RequireWallet />}>
             <Route index element={<LIDashboard />} />
             <Route path="buyerinfo" element={<BuyerInfo />} />
             <Route path="sellerinfo" element={<SellerInfo />} />
