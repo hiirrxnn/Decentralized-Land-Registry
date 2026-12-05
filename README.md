@@ -3,6 +3,8 @@
     <h1> Decentralized Land Registration System </h1>
 </div>
 
+**Live demo:** https://decentralized-land-registry-beta.vercel.app (MetaMask on the Sepolia testnet)
+
 A blockchain-based solution to revolutionize land ownership verification, transfer, and management using Ethereum smart contracts, IPFS document storage, and interactive map visualization.
 
 ##  Overview
